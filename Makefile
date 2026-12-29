@@ -1,7 +1,5 @@
-export THEOS_PLATFORM_SDK_ROOT=/Applications/Xcode-15.4.0.app/Contents/Developer
-export PREFIX=$(THEOS_PLATFORM_SDK_ROOT)/Toolchains/XcodeDefault.xctoolchain/usr/bin/
 export ARCHS = arm64 arm64e
-export TARGET = iphone:clang:16.5:14.5
+export TARGET = iphone:clang:26.5:15.0
 
 ROOTLESS ?= 0
 INSTALL_TARGET_PROCESSES = SpringBoard
