@@ -16,12 +16,6 @@ extension TimeDateView {
         private(set) var isDisplayingPrimary = true
         
         @Published
-        private(set) var timeString = "--:--"
-        
-        @Published
-        private(set) var dateString = "--/--/--"
-        
-        @Published
         var isDisplayingLocationName = false
         
         private let dualClock: DualClock = .init()
@@ -64,13 +58,16 @@ extension TimeDateView {
             }
         }
         
-        func refreshTime() {
-            if let time = settings.timeDate.timeTemplate.dateString(timeZone: timeZone) {
-                timeString = time
+        func timeString(at date: Date, showsSeconds: Bool) -> String {
+            var template = settings.timeDate.timeTemplate
+            if template == .timeWithSeconds, !showsSeconds {
+                template = .time
             }
-            if let date = settings.timeDate.dateTemplate.dateString(timeZone: timeZone) {
-                dateString = date
-            }
+            return template.dateString(date: date, timeZone: timeZone) ?? "--:--"
+        }
+        
+        func dateString(at date: Date) -> String {
+            settings.timeDate.dateTemplate.dateString(date: date, timeZone: timeZone) ?? "--/--/--"
         }
     }
 }

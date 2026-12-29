@@ -165,17 +165,20 @@ private extension StatusItemGroupView {
                 }
             )
         case .timer:
-            expandingStatusItem(
-                .timer,
-                isEnabled: alarmTimerManager.nextTimer != nil,
-                string: viewModel.timerRemainingTime,
-                onLongHoldAction: { [weak appsManager] in
-                    appsManager?.open(app: .defined(.clock))
-                    HapticManager.playHaptic(withIntensity: .custom(.medium))
-                }
-            )
-            .onReceive(NotificationCenter.default.publisher(for: .refreshContent).prepend(.prepended)) { [weak viewModel] _ in
-                viewModel?.updateTimerRemainingTime(interval: alarmTimerManager.nextTimer?.fireDate.timeIntervalSinceNow)
+            ClockTimelineView { date, isAlwaysOn in
+                expandingStatusItem(
+                    .timer,
+                    isEnabled: alarmTimerManager.nextTimer != nil,
+                    string: viewModel.timerRemainingTime(
+                        until: alarmTimerManager.nextTimer?.fireDate,
+                        at: date,
+                        showsSeconds: !isAlwaysOn
+                    ),
+                    onLongHoldAction: { [weak appsManager] in
+                        appsManager?.open(app: .defined(.clock))
+                        HapticManager.playHaptic(withIntensity: .custom(.medium))
+                    }
+                )
             }
         case .dnd:
             imageStatusItem(.dnd, isEnabled: dndViewModel.isEnabled)
@@ -201,10 +204,12 @@ private extension StatusItemGroupView {
                 })
             }
         case .seconds:
-            textStatusItem(.seconds, string: viewModel.secondsString)
-                .onReceive(NotificationCenter.default.publisher(for: .refreshContent).prepend(.prepended)) { [weak viewModel] _ in
-                    viewModel?.updateSeconds()
-                }
+            ClockTimelineView { date, isAlwaysOn in
+                textStatusItem(
+                    .seconds,
+                    string: isAlwaysOn ? "--" : Formatters.seconds.string(from: date)
+                )
+            }
         }
     }
 }

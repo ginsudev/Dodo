@@ -50,13 +50,15 @@ private extension SuggestionView {
     }
     
     var openAppButtonText: some View {
-        VStack(alignment: .leading) {
+        let textColor = viewModel.textColor
+        
+        return VStack(alignment: .leading) {
             Text(Copy.Media.recommended)
-                .foregroundColor(.white)
+                .foregroundColor(Color(textColor))
                 .dodoFont(size: 15.0)
             
             Text(Copy.Media.tap)
-                .foregroundColor(Color(UIColor.lightText))
+                .foregroundColor(Color(textColor.withAlphaComponent(0.6)))
                 .dodoFont(size: 13.0)
         }
         .multilineTextAlignment(.leading)

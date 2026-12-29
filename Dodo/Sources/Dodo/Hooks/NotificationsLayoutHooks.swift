@@ -33,6 +33,18 @@ final class NotificationsLayoutHooks {
         }
     }
     
+    // Disables layout from bottom for iOS 18+ notification list, which ignores layoutFromBottom.
+    @ClassHook("NCNotificationRootModernList", type: NSObject.self)
+    final class NCNotificationRootModernList_Hook {
+        
+        @Hook("notificationListView:topSpacingForItemAtIndex:")
+        func notificationListView(_ listView: AnyObject, topSpacingForItemAtIndex index: Int) -> NSNumber? {
+            // The first item is the spacer below the status bar. The rest use the default spacing.
+            guard index == 0 else { return nil }
+            return orig.notificationListView(listView, topSpacingForItemAtIndex: index)
+        }
+    }
+    
     // Remove time offset from the listMinY, otherwise big empty gap appears.
     @ClassHook("CSCoverSheetViewController", type: CSCoverSheetViewController.self)
     final class CSCoverSheetViewController_Hook: NSObject {
@@ -77,6 +89,8 @@ final class NotificationsLayoutHooks {
         
         @New("dodoSetupMask")
         @objc private func dodoSetupMask() {
+            // The view has no size in viewDidLoad on iOS 18+, and an empty mask hides every notification.
+            cropFrame.frame = target.view.bounds
             target.view.layer.mask = cropFrame
             
             let screenHeight = target.view.bounds.maxY

@@ -20,5 +20,9 @@ final class LocalState: ObservableObject {
         }
     }
     
+    /// The date to draw while the Always-On display is active, or nil when the screen is on.
+    @Published
+    var alwaysOnDate: Date?
+    
     var dodoFrame: CGRect = .zero
 }

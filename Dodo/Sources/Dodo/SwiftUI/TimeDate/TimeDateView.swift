@@ -12,21 +12,20 @@ struct TimeDateView: View {
     private var viewModel = ViewModel()
     
     var body: some View {
-        VStack(
-            alignment: .leading,
-            spacing: 0.0
-        ) {
-            Text(viewModel.timeString)
-                .foregroundColor(Color(viewModel.settings.colors.timeColor))
-                .dodoFont(size: viewModel.settings.appearance.timeFontSize)
-            dateView
-                .animation(.easeInOut)
+        ClockTimelineView { date, isAlwaysOn in
+            VStack(
+                alignment: .leading,
+                spacing: 0.0
+            ) {
+                Text(viewModel.timeString(at: date, showsSeconds: !isAlwaysOn))
+                    .foregroundColor(Color(viewModel.settings.colors.timeColor))
+                    .dodoFont(size: viewModel.settings.appearance.timeFontSize)
+                dateView(date: date)
+                    .animation(.easeInOut)
+            }
         }
         .disabled(viewModel.isDisplayingLocationName)
         .lineLimit(1)
-        .onReceive(NotificationCenter.default.publisher(for: .refreshContent)) { _ in
-            viewModel.refreshTime()
-        }
         .onTapGesture {
             viewModel.onDidTapTime()
         }
@@ -34,7 +33,7 @@ struct TimeDateView: View {
 }
 
 private extension TimeDateView {
-    var dateView: some View {
+    func dateView(date: Date) -> some View {
         HStack {
             if let imageName = viewModel.locationImageName {
                 Image(systemName: imageName)
@@ -45,7 +44,7 @@ private extension TimeDateView {
                 Text(locationName)
                     .transition(.opacity.combined(with: .slide))
             } else {
-                Text(viewModel.dateString)
+                Text(viewModel.dateString(at: date))
                     .transition(.opacity.combined(with: .slide))
             }
         }

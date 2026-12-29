@@ -125,7 +125,7 @@ private extension MediaPlayer {
                 isScrollable: isVisibleLockScreen
             )
         } else {
-            Text(viewModel.trackName)
+            Text(text)
                 .dodoFont(size: fontSize)
                 .foregroundColor(Color(viewModel.foregroundColour))
                 .lineLimit(1)
