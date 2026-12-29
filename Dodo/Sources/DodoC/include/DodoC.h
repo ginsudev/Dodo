@@ -64,6 +64,24 @@
 @property (nonatomic,readonly) CGSize effectiveContentSize;
 @end
 
+@interface NCNotificationListView : UIScrollView
+@property (nonatomic,weak,readonly) id dataSource;
+@end
+
+// iOS 18+
+__attribute__((weak_import))
+@interface NCNotificationListSupplementaryViewsSection : NSObject
+@property (nonatomic,weak,readonly) id delegate;
+@property (nonatomic,readonly) NCNotificationListView *listView;
+@end
+
+// iOS 18+
+__attribute__((weak_import))
+@interface NCNotificationRootModernList : NSObject
+@property (nonatomic,readonly) NSArray *notificationListSections;
+@property (nonatomic,readonly) UIView *rootListView;
+@end
+
 @interface SBFLockScreenDateView : UIView
 @end
 

@@ -24,24 +24,55 @@ final class NotificationsLayoutHooks {
     }
     
     // Disables layout from bottom for iOS 16+ notification list (In case master list gets (re)set).
-    @ClassHook("NCNotificationListView", type: NSObject.self)
+    @ClassHook("NCNotificationListView", type: NCNotificationListView.self)
     final class NCNotificationListView_Hook {
         
         @Hook("layoutFromBottom")
         func layoutFromBottom() -> Bool {
             false
         }
+        
+        // iOS 18+ ignores layoutFromBottom. It starts the notifications at the bottom of the screen and scrolls them up
+        // until they reach the spacer below the status bar. That scroll distance is the screen height minus the spacer's
+        // height, so report a spacer that leaves almost none. The list then rests at the top and scrolls straight away.
+        @Hook("sizeThatFits:")
+        func sizeThatFits(_ size: CGSize) -> CGSize {
+            var fittingSize = orig.sizeThatFits(size)
+            
+            guard #available(iOS 18.0, *),
+                  let section = target.dataSource as? NCNotificationListSupplementaryViewsSection,
+                  let rootList = section.delegate as? NCNotificationRootModernList,
+                  rootList.notificationListSections?.first as AnyObject? === section,
+                  let rootListView = rootList.rootListView,
+                  // Only the scroll distance is measured at full width. The visible layout uses the inset width.
+                  size.width == rootListView.bounds.width else {
+                return fittingSize
+            }
+            
+            fittingSize.height += NotificationsLayoutHooks.extraSpacerHeight(fittingSize.height, in: rootListView)
+            return fittingSize
+        }
     }
     
-    // Disables layout from bottom for iOS 18+ notification list, which ignores layoutFromBottom.
     @ClassHook("NCNotificationRootModernList", type: NSObject.self)
     final class NCNotificationRootModernList_Hook {
         
-        @Hook("notificationListView:topSpacingForItemAtIndex:")
-        func notificationListView(_ listView: AnyObject, topSpacingForItemAtIndex index: Int) -> NSNumber? {
-            // The first item is the spacer below the status bar. The rest use the default spacing.
-            guard index == 0 else { return nil }
-            return orig.notificationListView(listView, topSpacingForItemAtIndex: index)
+        // The content height includes the spacer height reported above, so take the extra height back off.
+        // Otherwise the last notification scrolls off the top of the screen.
+        @Hook("targetContentHeightForNotificationList:")
+        func targetContentHeight(for listView: NCNotificationListView) -> CGFloat {
+            let contentHeight = orig.targetContentHeight(for: listView)
+            
+            guard #available(iOS 18.0, *),
+                  let rootList = target as? NCNotificationRootModernList,
+                  let section = rootList.notificationListSections?.first as? NCNotificationListSupplementaryViewsSection,
+                  let spacerHeight = section.listView?.contentSize.height else {
+                return contentHeight
+            }
+            
+            // An empty list doesn't include the reported height, so never go below the spacer itself.
+            let extraHeight = NotificationsLayoutHooks.extraSpacerHeight(spacerHeight, in: listView)
+            return max(spacerHeight, contentHeight - extraHeight)
         }
     }
     
@@ -108,5 +139,11 @@ final class NotificationsLayoutHooks {
                 y: endY
             )
         }
+    }
+    
+    private static func extraSpacerHeight(_ spacerHeight: CGFloat, in rootListView: UIView) -> CGFloat {
+        // iOS rests the list one card gap before this distance. The gap is 10 on iOS 18 and 8 on iOS 26+.
+        let scrollDistance: CGFloat = 10.00
+        return max(0.0, rootListView.bounds.height - scrollDistance - spacerHeight)
     }
 }
