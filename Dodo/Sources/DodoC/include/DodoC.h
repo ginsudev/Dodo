@@ -226,7 +226,6 @@
 
 @interface UIDevice (Private)
 + (BOOL)_hasHomeButton;
-+ (BOOL)currentIsIPad;
 @end
 
 @interface HostingScrollView : UIScrollView
