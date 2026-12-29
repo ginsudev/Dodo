@@ -30,6 +30,14 @@ extension SuggestionView {
             }
         }
         
+        /// Readable on the modular card, which is coloured from the app's icon.
+        var textColor: UIColor {
+            guard settings.mediaPlayer.playerStyle == .modular,
+                  let image = UIImage.icon(bundleIdentifier: AppsManager.shared.suggestedAppBundleIdentifier)
+            else { return .white }
+            return image.dominantColour().suitableForegroundColour()
+        }
+        
         var bluetoothColor: UIColor {
             if settings.mediaPlayer.playerStyle == .classic {
                return suggestedAppIcon.dominantColour().withAlphaComponent(0.3)

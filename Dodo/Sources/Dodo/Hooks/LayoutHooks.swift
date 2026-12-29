@@ -34,6 +34,19 @@ final class LayoutHooks {
                 dodoController.view.bottomAnchor.constraint(equalTo: target.view.bottomAnchor),
                 dodoController.view.leadingAnchor.constraint(equalTo: target.view.leadingAnchor)
             ])
+            
+            NotificationCenter.default.addObserver(
+                target,
+                selector: #selector(dodoUpdateInsets),
+                name: .didUpdateHeight,
+                object: nil
+            )
+        }
+        
+        /// The insets are first requested before Dodo's height is known.
+        @New("dodoUpdateInsets")
+        @objc private func dodoUpdateInsets() {
+            target._updateListViewContentInset()
         }
 
         @Hook("viewWillAppear:")

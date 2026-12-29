@@ -24,14 +24,6 @@ extension StatusItemGroupView {
         let statusItems: [Settings.StatusItem] = Settings.StatusItem.allCases.filter(\.isEnabled)
         let settings = PreferenceManager.shared.settings.statusItems
         
-        // MARK: Timer countdown
-        @Published
-        private(set) var timerRemainingTime = ""
-
-        // MARK: Seconds
-        @Published
-        private(set) var secondsString = ""
-        
         // MARK: Lock
         @Published
         private(set) var isLocked = false
@@ -97,23 +89,17 @@ extension StatusItemGroupView {
             }
         }
         
-        func updateTimerRemainingTime(interval: TimeInterval?) {
-            guard let interval else {
-                self.timerRemainingTime = ""
-                return
-            }
-            
-            self.timerRemainingTime = Self.dateComponentsFormatter.string(from: interval) ?? ""
-        }
-        
-        func updateSeconds() {
-            self.secondsString = Formatters.seconds.string(from: Date())
+        func timerRemainingTime(until fireDate: Date?, at date: Date, showsSeconds: Bool) -> String {
+            guard let fireDate,
+                  let time = Self.dateComponentsFormatter.string(from: max(0, fireDate.timeIntervalSince(date)))
+            else { return "" }
+            return showsSeconds ? time : time.dropLast(2) + "--"
         }
         
         func didChangeRingerState(notification: Notification) {
             // SBRingerMuted in SpringBoard stores ringer on/off state.
             guard let userInfo = notification.userInfo,
-                  let isMuted = userInfo["isMuted"] as? Bool
+                  let isMuted = (userInfo["isMuted"] ?? userInfo["SBRingerChangedRingerMutedUserInfoKey"]) as? Bool
             else { return }
             self.isEnabledMute = isMuted
         }

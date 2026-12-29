@@ -127,8 +127,9 @@
 @interface SBMediaController : NSObject
 + (instancetype)sharedInstance;
 - (SBApplication *)nowPlayingApplication;
+- (BOOL)isPlaying;
 - (NSString *)nameOfPickedRoute;
-- (BOOL)changeTrack:(int)arg1 eventSource:(long long)arg2;
+- (BOOL)changeTrack:(long long)track eventSource:(long long)source; // `track` is an `int` before iOS 27
 - (BOOL)togglePlayPauseForEventSource:(long long)arg1;
 - (void)setNowPlayingInfo:(id)arg1;
 @end
@@ -161,9 +162,6 @@
 @end
 
 // MARK: - Timer
-@interface SBUIPreciseClockTimer : NSObject
-@end
-
 @interface MTMetrics : NSObject
 + (instancetype)_sharedPublicMetrics;
 @end
@@ -214,8 +212,16 @@
 - (UIViewController *)_viewControllerForAncestor;
 @end
 
+@interface BLSAlwaysOnFrameSpecifier : NSObject
+@property (nonatomic, readonly) NSDateInterval *presentationInterval;
+@end
+
 @interface UIViewController (Private)
 - (BOOL)_canShowWhileLocked;
+// Always-On display updates. The frame specifier is nil when the screen wakes.
+- (NSArray *)_timelinesForDateInterval:(NSDateInterval *)dateInterval;
+- (void)_updateWithFrameSpecifier:(BLSAlwaysOnFrameSpecifier *)frameSpecifier;
+- (void)_updateWithFrameSpecifier:(BLSAlwaysOnFrameSpecifier *)frameSpecifier completion:(void (^)(void))completion;
 @end
 
 @interface UIDevice (Private)

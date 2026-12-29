@@ -12,18 +12,6 @@ import CydiaSubstrate
 @HookGroup
 final class RefreshContentHooks {
     
-    /// Refreshes content every second.
-    @ClassHook("SBUIPreciseClockTimer", type: SBUIPreciseClockTimer.self)
-    final class SBUIPreciseClockTimer_Hook  {
-        
-        @Hook("_handleTimePassed")
-        func _handleTimePassed() {
-            orig._handleTimePassed()
-            guard PreferenceManager.shared.settings.mediaPlayer.timeMediaPlayerStyle != .mediaPlayer else { return }
-            NotificationCenter.default.post(name: .refreshContent, object: nil)
-        }
-    }
-    
     /// Keeps track of screen on/off state, to prevent refreshes when screen is off.
     @ClassHook("SBLockScreenPluginManager", type: NSObject.self)
     final class SBLockScreenPluginManager_Hook {

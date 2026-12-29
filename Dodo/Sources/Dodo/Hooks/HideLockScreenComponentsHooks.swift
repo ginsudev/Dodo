@@ -64,12 +64,14 @@ final class HideLockScreenComponentsHooks {
         }
     }
     
-    /// Hides system media player on iOS 14 and lower.
+    /// Hides system media player on iOS 17 and lower.
     @ClassHook("CSAdjunctItemView", type: CSAdjunctItemView.self)
     final class CSAdjunctItemView_Hook {
         
         @Hook("initWithFrame:")
         func initWithFrame(_ frame: CGRect) -> CSAdjunctItemView? {
+            // iOS 18+ also uses this view for the spacer that keeps notifications below the status bar.
+            if #available(iOS 18.0, *) { return orig.initWithFrame(frame) }
             guard PreferenceManager.shared.settings.mediaPlayer.timeMediaPlayerStyle != .time else {
                 return orig.initWithFrame(frame)
             }

@@ -18,6 +18,10 @@ extension MediaPlayer {
         private static let isPlayingKey = "kMRMediaRemoteNowPlayingApplicationIsPlayingUserInfoKey"
         private static let artworkDataKey = "kMRMediaRemoteNowPlayingInfoArtworkData"
 
+        // Values for `SBMediaController.changeTrack`, which were renumbered in iOS 27.
+        private static let previousTrack: Int64 = if #available(iOS 27.0, *) { 1 } else { -1 }
+        private static let nextTrack: Int64 = if #available(iOS 27.0, *) { 2 } else { 1 }
+
         static let themePath: String = PreferenceManager.shared.settings.mediaPlayer.themePath
         
         private var bag: Set<AnyCancellable> = []
@@ -70,11 +74,11 @@ extension MediaPlayer.ViewModel {
     func onDidTapMediaControl(_ control: MediaControlsView.MediaControl) {
         switch control {
         case .previous:
-            SBMediaController.sharedInstance().changeTrack(-1, eventSource: 0)
+            SBMediaController.sharedInstance().changeTrack(Self.previousTrack, eventSource: 0)
         case .play, .pause:
             SBMediaController.sharedInstance().togglePlayPause(forEventSource: 0)
         case .next:
-            SBMediaController.sharedInstance().changeTrack(1, eventSource: 0)
+            SBMediaController.sharedInstance().changeTrack(Self.nextTrack, eventSource: 0)
         }
     }
     
@@ -138,11 +142,23 @@ private extension MediaPlayer.ViewModel {
                 .map { $0.suitableForegroundColour() }
                 .assign(to: &$foregroundColour)
         }
+        
+        // Media may already be playing, and there's no notification until the state next changes.
+        // Async, as this is created during a SwiftUI view update.
+        DispatchQueue.main.async { [weak self] in
+            self?.didChangePlaybackState(isPlaying: SBMediaController.sharedInstance().isPlaying())
+        }
     }
     
     func didChangePlaybackState(isPlaying: Bool) {
+        let hadActiveMediaApp = hasActiveMediaApp
         mediaAppBundleID = nowPlayingAppIdentifier()
         self.isPlaying = hasActiveMediaApp && isPlaying
+        
+        // The artwork colour is reset when there's no media app, so fetch the info again.
+        if !hadActiveMediaApp, hasActiveMediaApp {
+            didChangeNowPlayingInfo()
+        }
     }
     
     func nowPlayingAppIdentifier() -> String? {
