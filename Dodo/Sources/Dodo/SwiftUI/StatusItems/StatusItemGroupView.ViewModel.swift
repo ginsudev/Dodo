@@ -109,7 +109,7 @@ extension StatusItemGroupView {
             // ring-vibrate in SpringBoard stores vibration on/off state for ring mode.
             let silentVibrate = PreferenceManager.shared.defaults.bool(forKey: Keys.silentVibrate)
             let ringVibrate = PreferenceManager.shared.defaults.bool(forKey: Keys.ringVibrate)
-            self.isEnabledVibration = silentVibrate && ringVibrate && !UIDevice.currentIsIPad()
+            self.isEnabledVibration = silentVibrate && ringVibrate && UIDevice.current.userInterfaceIdiom != .pad
         }
         
         func toggleFlashlight(enabled: Bool) {
