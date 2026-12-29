@@ -82,6 +82,19 @@ __attribute__((weak_import))
 @property (nonatomic,readonly) UIView *rootListView;
 @end
 
+@interface NCListAnimationSettings : NSObject
+@property (nonatomic) CGFloat viewSpacing;
+@end
+
+@interface NCUNUIKitPrototypeSettings : NSObject
+@property (nonatomic,readonly) NCListAnimationSettings *listAnimationSettings;
+@end
+
+__attribute__((weak_import))
+@interface NCUNUIKitPrototypeDomain : NSObject
++ (NCUNUIKitPrototypeSettings *)rootSettings;
+@end
+
 @interface SBFLockScreenDateView : UIView
 @end
 
