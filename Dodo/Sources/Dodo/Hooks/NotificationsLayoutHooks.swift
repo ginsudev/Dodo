@@ -142,8 +142,13 @@ final class NotificationsLayoutHooks {
     }
     
     private static func extraSpacerHeight(_ spacerHeight: CGFloat, in rootListView: UIView) -> CGFloat {
-        // iOS rests the list one card gap before this distance. The gap is 10 on iOS 18 and 8 on iOS 26+.
-        let scrollDistance: CGFloat = 10.00
-        return max(0.0, rootListView.bounds.height - scrollDistance - spacerHeight)
+        // iOS rests the list one gap before the scroll distance, so a distance of one gap rests it at the top.
+        max(0.0, rootListView.bounds.height - restingGap - spacerHeight)
+    }
+    
+    private static var restingGap: CGFloat {
+        // iOS 18 has a fixed gap of 10 here, which differs from its viewSpacing.
+        guard #available(iOS 26.0, *) else { return 10.0 }
+        return NCUNUIKitPrototypeDomain.rootSettings()?.listAnimationSettings?.viewSpacing ?? 0.0
     }
 }
