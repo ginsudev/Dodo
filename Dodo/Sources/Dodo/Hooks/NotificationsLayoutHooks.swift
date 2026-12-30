@@ -52,6 +52,14 @@ final class NotificationsLayoutHooks {
             fittingSize.height += NotificationsLayoutHooks.extraSpacerHeight(fittingSize.height, in: rootListView)
             return fittingSize
         }
+        
+        // iOS 18+ leaves a gap below the system media player, which closes as the list scrolls up from the bottom.
+        // The list already rests at the top, so the gap would never close.
+        @Hook("additionalBottomSpace")
+        func additionalBottomSpace() -> CGFloat {
+            guard PreferenceManager.shared.settings.mediaPlayer.timeMediaPlayerStyle != .time else { return 0.0 }
+            return orig.additionalBottomSpace()
+        }
     }
     
     @ClassHook("NCNotificationRootModernList", type: NSObject.self)
