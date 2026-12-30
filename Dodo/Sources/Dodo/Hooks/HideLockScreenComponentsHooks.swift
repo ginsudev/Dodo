@@ -13,35 +13,44 @@ import AudioToolbox
 @HookGroup
 final class HideLockScreenComponentsHooks {
 
-    /// Hides background artwork on iOS 16+
+    /// Hides background artwork on iOS 16+, except in the time only style, which shows the system media player.
     @ClassHook("CSCoverSheetViewController", type: CSCoverSheetViewController.self)
     final class CSCoverSheetViewController_Hook_Background {
 
         @Hook("_addBackgroundContentViewControllerForAction:")
         func _addBackgroundContentViewControllerForAction(_ action: SBSLockScreenContentAction) {
-            guard action.configurationObject.clientBundleIdentifier != "com.apple.MediaRemoteUI" else { return }
+            guard
+                PreferenceManager.shared.settings.mediaPlayer.timeMediaPlayerStyle == .time ||
+                action.configurationObject.clientBundleIdentifier != "com.apple.MediaRemoteUI"
+            else { return }
             orig._addBackgroundContentViewControllerForAction(action)
         }
     }
 
-    // Hides system media player on iOS 16+
+    /// Hides system media player on iOS 16+, except in the time only style.
     @ClassHook("CSListItemManager", type: NSObject.self)
     final class CSListItemManager_Hook {
 
         @Hook("setNowPlayingItem:")
         func setNowPlayingItem(_ item: CSListItem?) {
-            orig.setNowPlayingItem(nil)
+            orig.setNowPlayingItem(PreferenceManager.shared.settings.mediaPlayer.timeMediaPlayerStyle == .time ? item : nil)
         }
 
         @Hook("addItem:")
         func addItem(_ item: CSListItem) {
-            guard item.groupingIdentifier != "com.apple.MediaRemoteUI" else { return }
+            guard
+                PreferenceManager.shared.settings.mediaPlayer.timeMediaPlayerStyle == .time ||
+                item.groupingIdentifier != "com.apple.MediaRemoteUI"
+            else { return }
             orig.addItem(item)
         }
 
         @Hook("updateItem:")
         func updateItem(_ item: CSListItem) {
-            guard item.groupingIdentifier != "com.apple.MediaRemoteUI" else { return }
+            guard
+                PreferenceManager.shared.settings.mediaPlayer.timeMediaPlayerStyle == .time ||
+                item.groupingIdentifier != "com.apple.MediaRemoteUI"
+            else { return }
             orig.updateItem(item)
         }
     }
