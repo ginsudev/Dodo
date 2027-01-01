@@ -90,7 +90,7 @@
 "MUTED" = "Muted";
 "SECONDS" = "Seconds";
 "UNAVAILABLE_ROOTLESS" = "This feature is unavailable for rootless jailbreaks at the moment.";
-"WEATHER_FOOTER" = "Display the weather above Dodo's clock. Long hold the weather to refresh.";
+"WEATHER_FOOTER" = "Display the weather above Dodo's clock. Long hold the weather to open the Weather app.";
 "AUTO_REFRESH" = "Auto refresh";
 "OPTIONS" = "Options";
 "INDICATOR" = "%@ indicator";
