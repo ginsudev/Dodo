@@ -4,7 +4,8 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = Dodo
 
-Dodo_PRIVATE_FRAMEWORKS = SpringBoard SpringBoardServices SpringBoardFoundation MediaRemote MobileTimer SpringBoardUI CoverSheet WeatherFoundation UserNotificationsUIKit
+Dodo_PRIVATE_FRAMEWORKS = SpringBoard SpringBoardServices SpringBoardFoundation MediaRemote MobileTimer SpringBoardUI CoverSheet UserNotificationsUIKit
+Dodo_EXTRA_FRAMEWORKS = GSWeather
 Dodo_FILES = $(shell find Sources/Dodo -name '*.swift')
 Dodo_FILES += $(shell find Sources/DodoC -name '*.m' -o -name '*.c' -o -name '*.mm' -o -name '*.cpp')
 Dodo_FILES += $(shell find Sources/DodoLoader -name '*.m' -o -name '*.c' -o -name '*.mm' -o -name '*.cpp')

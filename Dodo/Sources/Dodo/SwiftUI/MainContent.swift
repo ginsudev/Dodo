@@ -22,6 +22,7 @@ struct MainContent: View {
             spacing: 0
         ) {
             infoView
+                .layoutPriority(1) // Before the spacer, so the weather isn't cut off while there's room
             Spacer()
             favouriteApps
         }
@@ -52,9 +53,8 @@ private extension MainContent {
     
     @ViewBuilder
     var weatherView: some View {
-        EmptyView()
-//        if settings.weather.showWeather {
-//            WeatherView()
-//        }
+        if settings.weather.showWeather {
+            WeatherView()
+        }
     }
 }

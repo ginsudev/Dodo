@@ -7,23 +7,7 @@
 
 #import <UIKit/UIKit.h>
 #import <AVKit/AVKit.h>
-#import <CoreLocation/CoreLocation.h>
 #include "MediaRemote.h"
-
-#pragma mark - Location / Weather
-
-@interface CLLocationManager (Private)
-- (instancetype)initWithEffectiveBundleIdentifier:(NSString *)bundleIdentifier;
-@end
-
-@interface WFTemperatureUnitProvider : NSObject
-@property (readonly) int userTemperatureUnit;
-@end
-
-@interface WeatherService : NSObject
-@property (retain, nonatomic) WFTemperatureUnitProvider *temperatureUnitProvider;
-+ (instancetype)sharedService;
-@end
 
 #pragma mark - Icon stuff
 
